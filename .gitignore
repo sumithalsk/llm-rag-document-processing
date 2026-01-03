@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.uv/
+.pytest_cache/
+.mypy_cache/
+
+# Env
+.env
+
+# Local storage
+data/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+flask==3.0.0
+python-dotenv==1.0.1
+pydantic==2.6.4
+pypdf==5.1.0
+sentence-transformers==3.0.1
+numpy==1.26.4
+openai==1.58.1
+pytest==8.2.0
+requests==2.32.3
+# Optional backends:
+# pinecone-client==5.0.1
+# faiss-cpu==1.8.0
