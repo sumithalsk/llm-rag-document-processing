@@ -25,7 +25,13 @@ def create_app() -> Flask:
     if settings.openai_api_key:
         llm = OpenAIChatClient(api_key=settings.openai_api_key, model=settings.openai_model)
 
-    rag = RAGSystem(embedder=embedder, vector_store=store, llm=llm, default_top_k=settings.top_k)
+    rag = RAGSystem(
+        embedder=embedder,
+        vector_store=store,
+        llm=llm,
+        default_top_k=settings.top_k,
+        min_score=settings.min_score,
+    )
 
     @app.get("/health")
     def health():

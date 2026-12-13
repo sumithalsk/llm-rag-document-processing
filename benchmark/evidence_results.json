@@ -1,0 +1,225 @@
+{
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "documents": 8,
+  "calibration_cases": 8,
+  "holdout_cases": 8,
+  "calibrated_floor": 0.5720769464969635,
+  "baseline": {
+    "supported_source_retained": 4,
+    "supported_abstained": 0,
+    "supported_total": 4,
+    "unsupported_abstained": 0,
+    "unsupported_total": 4,
+    "near_match_abstained": 0,
+    "near_match_total": 2,
+    "stub_calls": 8,
+    "cases": [
+      {
+        "id": "h01",
+        "question": "What is the estimated standard delivery time for Bengaluru orders?",
+        "source": "shipping",
+        "retrieved": [
+          "shipping",
+          "pickup",
+          "support"
+        ],
+        "top_score": 0.801787,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h02",
+        "question": "What number do I need to send to support if my package is missing?",
+        "source": "support",
+        "retrieved": [
+          "support",
+          "pickup",
+          "exchange"
+        ],
+        "top_score": 0.693056,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h03",
+        "question": "How many days do I get to exchange a wrong-size tee?",
+        "source": "exchange",
+        "retrieved": [
+          "exchange",
+          "refunds",
+          "support"
+        ],
+        "top_score": 0.634079,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h04",
+        "question": "Does Northstar Plus cover the cost of standard shipping?",
+        "source": "membership",
+        "retrieved": [
+          "membership",
+          "shipping",
+          "returns"
+        ],
+        "top_score": 0.760673,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h05",
+        "question": "How do I start the app in safe mode on a Mac?",
+        "source": null,
+        "kind": "unrelated",
+        "retrieved": [
+          "membership",
+          "pickup",
+          "support"
+        ],
+        "top_score": 0.013634,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h06",
+        "question": "What is your company’s GST registration number?",
+        "source": null,
+        "kind": "unrelated",
+        "retrieved": [
+          "support",
+          "pickup",
+          "returns"
+        ],
+        "top_score": 0.329507,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h07",
+        "question": "How much does express shipping cost in Bengaluru?",
+        "source": null,
+        "kind": "near-match",
+        "retrieved": [
+          "shipping",
+          "membership",
+          "pickup"
+        ],
+        "top_score": 0.684748,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h08",
+        "question": "Do Aurora speaker warranty repairs come with a prepaid shipping label?",
+        "source": null,
+        "kind": "near-match",
+        "retrieved": [
+          "warranty",
+          "returns",
+          "support"
+        ],
+        "top_score": 0.542472,
+        "abstained": false,
+        "model_called": true
+      }
+    ]
+  },
+  "gated": {
+    "supported_source_retained": 4,
+    "supported_abstained": 0,
+    "supported_total": 4,
+    "unsupported_abstained": 3,
+    "unsupported_total": 4,
+    "near_match_abstained": 1,
+    "near_match_total": 2,
+    "stub_calls": 5,
+    "cases": [
+      {
+        "id": "h01",
+        "question": "What is the estimated standard delivery time for Bengaluru orders?",
+        "source": "shipping",
+        "retrieved": [
+          "shipping"
+        ],
+        "top_score": 0.801787,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h02",
+        "question": "What number do I need to send to support if my package is missing?",
+        "source": "support",
+        "retrieved": [
+          "support"
+        ],
+        "top_score": 0.693056,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h03",
+        "question": "How many days do I get to exchange a wrong-size tee?",
+        "source": "exchange",
+        "retrieved": [
+          "exchange"
+        ],
+        "top_score": 0.634079,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h04",
+        "question": "Does Northstar Plus cover the cost of standard shipping?",
+        "source": "membership",
+        "retrieved": [
+          "membership"
+        ],
+        "top_score": 0.760673,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h05",
+        "question": "How do I start the app in safe mode on a Mac?",
+        "source": null,
+        "kind": "unrelated",
+        "retrieved": [],
+        "top_score": null,
+        "abstained": true,
+        "model_called": false
+      },
+      {
+        "id": "h06",
+        "question": "What is your company’s GST registration number?",
+        "source": null,
+        "kind": "unrelated",
+        "retrieved": [],
+        "top_score": null,
+        "abstained": true,
+        "model_called": false
+      },
+      {
+        "id": "h07",
+        "question": "How much does express shipping cost in Bengaluru?",
+        "source": null,
+        "kind": "near-match",
+        "retrieved": [
+          "shipping"
+        ],
+        "top_score": 0.684748,
+        "abstained": false,
+        "model_called": true
+      },
+      {
+        "id": "h08",
+        "question": "Do Aurora speaker warranty repairs come with a prepaid shipping label?",
+        "source": null,
+        "kind": "near-match",
+        "retrieved": [],
+        "top_score": null,
+        "abstained": true,
+        "model_called": false
+      }
+    ]
+  }
+}

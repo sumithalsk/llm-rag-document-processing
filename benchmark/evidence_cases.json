@@ -1,0 +1,32 @@
+{
+  "documents": {
+    "returns": "Meridian Market accepts unopened headphones within 14 calendar days of delivery. Buyers must supply the original receipt.",
+    "warranty": "Aurora portable speakers include a two-year warranty for manufacturing defects. Accidental damage is excluded.",
+    "refunds": "After a return is approved, the refund is sent to the original payment method in five business days.",
+    "shipping": "Orders to Bengaluru use standard shipping by default. Standard deliveries take three to five business days; express parcels usually arrive the next day.",
+    "pickup": "Store pickup at the Koramangala branch is available between 11 a.m. and 7 p.m. Bring the order confirmation number.",
+    "support": "For a missing package, contact the support desk within seven days of the carrier's delivery notification. Include the tracking number.",
+    "exchange": "For a wrong-size T-shirt, customers can request a free size exchange within 30 days. The item must have its original tags attached.",
+    "membership": "Northstar Plus membership costs 399 rupees per year and includes free standard shipping. Membership renews annually unless cancelled."
+  },
+  "calibration": [
+    {"id":"c01","question":"How many days are allowed for an unopened headphone return?","source":"returns"},
+    {"id":"c02","question":"Is accidental speaker damage covered by the warranty?","source":"warranty"},
+    {"id":"c03","question":"What form of payment gets the money back after a return?","source":"refunds"},
+    {"id":"c04","question":"What do I need to bring for Koramangala store pickup?","source":"pickup"},
+    {"id":"c05","question":"Can an administrator add an SSH key?","source":null,"kind":"unrelated"},
+    {"id":"c06","question":"Which credit cards do you accept?","source":null,"kind":"unrelated"},
+    {"id":"c07","question":"What form should I attach to replace a lost receipt for a Meridian headphone return?","source":null,"kind":"near-match"},
+    {"id":"c08","question":"How do I cancel Northstar Plus without paying a cancellation fee?","source":null,"kind":"near-match"}
+  ],
+  "holdout": [
+    {"id":"h01","question":"What is the estimated standard delivery time for Bengaluru orders?","source":"shipping"},
+    {"id":"h02","question":"What number do I need to send to support if my package is missing?","source":"support"},
+    {"id":"h03","question":"How many days do I get to exchange a wrong-size tee?","source":"exchange"},
+    {"id":"h04","question":"Does Northstar Plus cover the cost of standard shipping?","source":"membership"},
+    {"id":"h05","question":"How do I start the app in safe mode on a Mac?","source":null,"kind":"unrelated"},
+    {"id":"h06","question":"What is your company’s GST registration number?","source":null,"kind":"unrelated"},
+    {"id":"h07","question":"How much does express shipping cost in Bengaluru?","source":null,"kind":"near-match"},
+    {"id":"h08","question":"Do Aurora speaker warranty repairs come with a prepaid shipping label?","source":null,"kind":"near-match"}
+  ]
+}

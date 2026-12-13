@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
 import os
+from dataclasses import dataclass
+from math import isfinite
 
 
 @dataclass(frozen=True)
@@ -11,6 +12,19 @@ class Settings:
     top_k: int
     openai_api_key: str | None
     openai_model: str
+    min_score: float | None = None
+
+
+def parse_min_score(value: str | None) -> float | None:
+    if value is None or not value.strip():
+        return None
+    try:
+        score = float(value)
+    except ValueError:
+        raise ValueError("RAG_MIN_SCORE must be a finite cosine score from -1 to 1") from None
+    if not isfinite(score) or not -1 <= score <= 1:
+        raise ValueError("RAG_MIN_SCORE must be a finite cosine score from -1 to 1")
+    return score
 
 
 def load_settings() -> Settings:
@@ -29,4 +43,5 @@ def load_settings() -> Settings:
         top_k=top_k,
         openai_api_key=openai_api_key,
         openai_model=openai_model,
+        min_score=parse_min_score(os.getenv("RAG_MIN_SCORE")),
     )

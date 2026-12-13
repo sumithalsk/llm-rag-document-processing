@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path
 import uuid
 
@@ -12,6 +13,9 @@ from .llm import LLMClient
 from .models import Chunk, RetrievedChunk
 from .parsing import parse_document
 from .vector_store import LocalCosineVectorStore
+
+
+INSUFFICIENT_EVIDENCE = "Not enough evidence in the indexed documents to answer."
 
 
 @dataclass
@@ -30,6 +34,7 @@ class RAGSystem:
         default_top_k: int = 5,
         chunk_size: int = 1000,
         chunk_overlap: int = 200,
+        min_score: float | None = None,
     ):
         self.embedder = embedder
         self.vector_store = vector_store
@@ -37,6 +42,7 @@ class RAGSystem:
         self.default_top_k = default_top_k
         self.chunk_size = chunk_size
         self.chunk_overlap = chunk_overlap
+        self.min_score = min_score
 
     def ingest_file(self, path: str | Path, *, doc_id: str | None = None) -> IngestResult:
         text = parse_document(path)
@@ -66,12 +72,19 @@ class RAGSystem:
 
     def answer(self, question: str, *, top_k: int | None = None) -> tuple[str, list[RetrievedChunk]]:
         retrieved = self.retrieve(question, top_k=top_k)
-        context = self.build_context(retrieved)
+        if self.min_score is not None:
+            retrieved = [
+                chunk
+                for chunk in retrieved
+                if isfinite(chunk.score) and chunk.score >= self.min_score
+            ]
+        if not retrieved:
+            return INSUFFICIENT_EVIDENCE, []
 
         if self.llm is None:
             return "LLM is not configured. Set OPENAI_API_KEY.", retrieved
 
-        answer = self.llm.answer(question=question, context=context)
+        answer = self.llm.answer(question=question, context=self.build_context(retrieved))
         return answer, retrieved
 
 

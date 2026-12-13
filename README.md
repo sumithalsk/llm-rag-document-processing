@@ -1,126 +1,56 @@
-# LLM-Powered Document Processing & RAG System
+# Document RAG API
 
-A production-oriented Retrieval-Augmented Generation (RAG) system that ingests documents (PDF/TXT), chunks and embeds them using `sentence-transformers`, stores embeddings in a vector store (local cosine-similarity store by default; optional Pinecone/FAISS adapters), and serves context-aware answers through a Flask REST API.
+A local Flask application for asking questions over PDF and text files. It chunks documents, embeds them with MiniLM, and retrieves passages from a local cosine-similarity index. If an OpenAI API key is configured, it can pass the selected passages to an answer model. Retrieval and the evaluation below work without a key.
 
-## Features
+## Evidence before generation
 
-- Document ingestion & preprocessing: PDF parsing, cleaning, chunking with overlap
-- Vector embeddings using `sentence-transformers`
-- Retrieval pipeline with similarity search (top-k)
-- LLM integration with prompt optimization and source grounding
-- REST API endpoint for Q&A queries
-- Automated testing for retrieval relevance and API behavior
+The API retrieves once. If `RAG_MIN_SCORE` is set, it drops candidates below that cosine score before building the prompt. When nothing qualifies (or the index is empty), it returns an explicit abstention and does not call the model. Only retained passages appear in the prompt and the `sources` response. With the floor unset, non-empty retrieval preserves the original top-k behavior.
 
-## Repo layout
+This is a similarity gate, not a factual entailment check. A closely related passage can still omit the exact fact the user asked for. The benchmark measures that failure mode instead of treating retrieval score as confidence.
 
-- `src/rag/` core RAG pipeline
-- `src/api/` Flask app + routes
-- `scripts/` ingestion CLI
-- `data/` default local storage (gitignored)
-- `tests/` pytest suite
+## Run the offline experiment
 
-## Quickstart (Windows PowerShell)
+Use Python 3.11 or 3.12. From the repo root on macOS or Linux:
 
-### 1) Create venv + install deps
-
-```powershell
-cd llm-rag-document-processing
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest
+python -m benchmark.evidence_eval
 ```
 
-### 2) Configure environment variables
+On Windows PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1`. The first MiniLM run may download public embedding weights; the experiment uses only synthetic text, a temporary index and an in-process recording stub. No answer model, API key, or service deployment is needed. See [the evaluation notes](benchmark/README.md) and [saved results](benchmark/evidence_results.json).
 
-Create a `.env` file (or set env vars) with:
+## Try the API locally
 
-```env
-OPENAI_API_KEY=your_key_here
-OPENAI_MODEL=gpt-4o-mini
-RAG_STORAGE_DIR=./data
-RAG_EMBED_MODEL=sentence-transformers/all-MiniLM-L6-v2
-RAG_TOP_K=5
-```
-
-### 3) Ingest documents
-
-```powershell
-python scripts/ingest.py --path "./sample_docs"
-```
-
-### 4) Run the API
-
-```powershell
+```sh
 python -m src.api.app
 ```
 
-### 5) Query
+In another terminal, write a sample file and send it to the local API:
 
-```powershell
-curl -Method POST http://127.0.0.1:5000/v1/query -ContentType "application/json" -Body '{"question":"What is this project?"}'
+```sh
+printf 'The starter plan retains audit logs for 30 days.\n' > /tmp/sample-policy.txt
+curl -s -F 'file=@/tmp/sample-policy.txt' http://127.0.0.1:5000/v1/ingest
+curl -s http://127.0.0.1:5000/v1/query \
+  -H 'Content-Type: application/json' \
+  -d '{"question":"How long are audit logs retained?","top_k":3}'
 ```
 
-## API
-
-### `POST /v1/query`
-
-Request:
+The query returns an `answer` string and `sources` containing document and chunk IDs, scores and text. If no passage qualifies:
 
 ```json
-{ "question": "...", "top_k": 5 }
+{"answer":"Not enough evidence in the indexed documents to answer.","sources":[]}
 ```
 
-Response:
+| Variable | Default | Purpose |
+|---|---|---|
+| `RAG_STORAGE_DIR` | `./data` | Vector index and uploaded documents |
+| `RAG_EMBED_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` | Embedding model; use a fresh index if changing it |
+| `RAG_TOP_K` | `5` | Default number of retrieval candidates |
+| `RAG_MIN_SCORE` | Unset | Optional minimum finite cosine score, from −1 to 1 |
+| `OPENAI_API_KEY` | Unset | Enable optional answer generation |
+| `OPENAI_MODEL` | `gpt-4o-mini` | Answer model when enabled |
 
-```json
-{
-  "answer": "...",
-  "sources": [
-    {"doc_id":"...","chunk_id":3,"score":0.82,"text":"..."}
-  ]
-}
-```
-
-### `POST /v1/ingest`
-
-Multipart upload (PDF/TXT). The server extracts text, chunks, embeds, and indexes it.
-
-## Testing
-
-```powershell
-pytest -q
-```
-
-Tests mock the LLM for determinism and verify retrieval relevance.
-
-## Optional: Pinecone / FAISS
-
-- Pinecone: supported via `PINECONE_API_KEY`, `PINECONE_INDEX`, `PINECONE_ENV` (adapter included).
-- FAISS: adapter is included but may require conda on Windows. Local cosine store works everywhere.
-
-## Resume-ready bullets
-
-- Built a Flask-based RAG backend that ingests PDFs, chunks content, generates embeddings via `sentence-transformers`, and retrieves top-k context for grounded LLM answers.
-- Implemented vector-store abstraction supporting local similarity search and optional Pinecone/FAISS backends.
-- Added automated `pytest` suite validating chunking, retrieval relevance, and REST API contract.
-
-## Create a public GitHub repo + get a link
-
-1. On GitHub: **New repository** → name it `llm-rag-document-processing` → set **Public** → Create.
-2. Back here in this workspace, push the folder:
-
-```powershell
-cd ..
-# assuming you have git installed and configured
-cd llm-rag-document-processing
-git init
-git add .
-git commit -m "Initial commit: RAG system"
-git branch -M main
-git remote add origin https://github.com/<your-username>/llm-rag-document-processing.git
-git push -u origin main
-```
-
-After that, your resume link will be:
-
-`https://github.com/<your-username>/llm-rag-document-processing`
+Select a floor using labelled cases from your own corpus; the example measurement is not a production default. Only enable an answer model for data you are permitted to send to that provider. This repository is a local prototype, not a hardened public upload service. Pinecone and FAISS classes are placeholders rather than implemented backends.
